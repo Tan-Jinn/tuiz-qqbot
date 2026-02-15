@@ -1,0 +1,60 @@
+# ============================================================
+# 敏感配置文件（绝对不能入库）
+# ============================================================
+
+# 项目配置（含 QQ 号、token 等敏感信息）
+.env
+
+# NoneBot 运行时配置（由脚本自动生成，含 token）
+nonebot/.env.prod
+
+# NapCat 配置文件（含 token 和 QQ 账号信息）
+# 注意：config/napcat 是软链接，排除整个链接目标
+config/napcat/
+napcat/opt/QQ/resources/app/app_launcher/napcat/config/
+
+# ============================================================
+# 运行时文件
+# ============================================================
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# 数据库文件
+*.db
+*.db-shm
+*.db-wal
+
+# 日志和 PID 文件
+data/*.log
+data/*.pid
+napcat/log/
+napcat/run/
+
+# NapCat 缓存和日志
+napcat/opt/QQ/resources/app/app_launcher/napcat/cache/
+napcat/opt/QQ/resources/app/app_launcher/napcat/logs/
+
+# ============================================================
+# 大文件（不入库，通过安装脚本部署）
+# ============================================================
+
+# NapCat / QQ 程序本体
+napcat/opt/
+napcat/usr/
+
+# NapCat TUI 安装脚本
+napcat.sh
+
+# ============================================================
+# 编辑器和系统
+# ============================================================
+
+.cursor/
+.vscode/
+.cache/
+.DS_Store
+Thumbs.db
