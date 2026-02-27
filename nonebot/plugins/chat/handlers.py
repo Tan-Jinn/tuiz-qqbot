@@ -2,6 +2,7 @@
 
 from typing import Optional, Tuple
 from nonebot import on_message, logger
+from nonebot.exception import FinishedException
 from nonebot.adapters.onebot.v11 import MessageEvent
 
 from .config import get_config
@@ -84,6 +85,8 @@ async def handle_chat(event: MessageEvent):
             try:
                 reply = await handler(event, session_manager, command_content)
                 await chat_handler.finish(reply)
+            except FinishedException:
+                raise  # 让 NoneBot 正常处理 finish 流程
             except Exception as e:
                 logger.error(f"Command handler error: {e}")
                 await chat_handler.finish(f"指令执行失败: {str(e)}")
@@ -101,6 +104,8 @@ async def handle_chat(event: MessageEvent):
             try:
                 reply = await handler(event, session_manager, text_content)
                 await chat_handler.finish(reply)
+            except FinishedException:
+                raise  # 让 NoneBot 正常处理 finish 流程
             except Exception as e:
                 logger.error(f"Echo error: {e}")
                 await chat_handler.finish(f"回显失败: {str(e)}")
