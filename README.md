@@ -22,7 +22,7 @@ qqbot-project/
 ├── nonebot/                      # NoneBot2 机器人
 │   ├── bot.py                    # 入口文件
 │   ├── plugins/                  # 插件目录
-│   │   └── echo/                 # Echo 回显插件
+│   │   └── chat/                 # 智能对话插件
 │   ├── .env.prod                 # NoneBot 运行时配置（自动生成，不入库）
 │   ├── pyproject.toml            # 项目依赖
 │   └── .venv/                    # Python 虚拟环境
@@ -67,6 +67,15 @@ ONEBOT_ACCESS_TOKEN=你的通信密钥
 # ---- NapCat WebUI ----
 NAPCAT_WEBUI_PORT=6099
 NAPCAT_WEBUI_TOKEN=你的WebUI密钥
+
+# ---- 权限配置 ----
+# 允许触发机器人的QQ号，多个用逗号分隔
+ALLOWED_USERS=你的QQ号
+
+# ---- OpenAI 配置 ----
+OPENAI_API_KEY=sk-xxx
+OPENAI_BASE_URL=https://api.openai.com/v1
+OPENAI_DEFAULT_MODEL=gpt-3.5-turbo
 ```
 
 > 生成随机 token: `python3 -c "import secrets; print(secrets.token_hex(20))"`
@@ -172,8 +181,23 @@ QQ 回复 ← NapCat(QQ客户端) ← WebSocket响应 ← NoneBot2
 
 | 插件 | 说明 |
 |------|------|
-| `echo` | 回显消息，回复 `recv: <原文>` |
+| `chat` | 智能对话插件，支持白名单权限、AT 触发、大模型对话 |
 | `nonebot-plugin-status` | 机器人运行状态查询 |
+
+### Chat 插件功能
+
+智能对话插件提供以下功能：
+
+| 指令 | 格式 | 功能 |
+|------|------|------|
+| `/chat` | `/chat 你好` | 与大模型对话 |
+| `/role` | `/role 猫娘` | 设置角色扮演模式 |
+| `/model` | `/model gpt-4` | 切换使用的模型 |
+| 无指令 | `@机器人 你好` | 默认对话（等同于 /chat） |
+
+**权限控制**：只有在 `ALLOWED_USERS` 白名单中的用户 AT 机器人才会收到回复。
+
+**角色扮演**：使用 `/role <角色描述>` 设置后，后续对话会自动带入角色设定。使用 `/role clear` 清除。
 
 ### 添加本地插件
 
@@ -235,6 +259,7 @@ git status --short
 | nonebot2 | >= 2.4.4 |
 | nonebot-adapter-onebot | >= 2.4.6 |
 | nonebot-plugin-status | >= 0.9.0 |
+| openai | >= 1.0.0 |
 | NapCat | 4.17.5 |
 | Python | >= 3.10 |
 
