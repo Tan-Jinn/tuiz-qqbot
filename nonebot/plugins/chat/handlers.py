@@ -1,9 +1,8 @@
 """消息处理器模块"""
 
-import re
 from typing import Optional, Tuple
 from nonebot import on_message, logger
-from nonebot.adapters.onebot.v11 import MessageEvent, Message, MessageSegment
+from nonebot.adapters.onebot.v11 import MessageEvent
 
 from .config import get_config
 from .session import SessionManager
@@ -22,35 +21,6 @@ def check_permission(user_id: str) -> bool:
         return uid in config.allowed_users
     except ValueError:
         return False
-
-
-def extract_at_and_content(event: MessageEvent) -> Tuple[bool, str]:
-    """
-    从消息中提取 AT 信息和文本内容
-
-    Returns:
-        (is_at_bot, text_content)
-    """
-    message = event.get_message()
-    is_at_bot = False
-    text_parts = []
-
-    logger.info(f"[DEBUG] extract_at_and_content - message type: {type(message)}, len: {len(message)}")
-
-    for seg in message:
-        logger.info(f"[DEBUG] segment: type={seg.type}, data={seg.data}")
-        if seg.type == "at":
-            # 检查是否 AT 了机器人
-            # qq 字段可能是 str 或 int
-            qq = seg.data.get("qq")
-            logger.info(f"[DEBUG] AT segment found, qq={qq}")
-            if qq:
-                is_at_bot = True
-        elif seg.type == "text":
-            text_parts.append(seg.data.get("text", ""))
-
-    text_content = "".join(text_parts).strip()
-    return is_at_bot, text_content
 
 
 def parse_command(text: str) -> Tuple[Optional[str], str]:
@@ -89,18 +59,10 @@ chat_handler = on_message(priority=5, block=True)
 async def handle_chat(event: MessageEvent):
     """处理聊天消息"""
     user_id = event.get_user_id()
-    message = event.get_message()
-    
-    # 调试：打印原始消息
-    logger.info(f"[DEBUG] Raw message: {message}")
-    logger.info(f"[DEBUG] Message segments: {[{'type': seg.type, 'data': seg.data} for seg in message]}")
+    text_content = event.get_plaintext().strip()
 
-    # 1. 检查 AT
-    is_at_bot, text_content = extract_at_and_content(event)
-    logger.info(f"[DEBUG] is_at_bot={is_at_bot}, text_content='{text_content}'")
-    
-    if not is_at_bot:
-        logger.info(f"[DEBUG] Not AT bot, ignoring")
+    # 1. 检查 AT - 使用 NoneBot 内置方法
+    if not event.is_tome():
         return  # 不是 AT 机器人，忽略
 
     logger.info(f"AT detected from user {user_id}: {text_content}")
@@ -129,17 +91,16 @@ async def handle_chat(event: MessageEvent):
             # 未知指令
             await chat_handler.finish(f"未知指令: /{command_name}")
     else:
-        # 无指令，使用默认聊天
+        # 无指令，使用 echo 作为默认行为
         if not text_content:
             return  # 空消息，忽略
 
-        # 使用 /chat 作为默认行为
-        handler = get_command("chat")
+        handler = get_command("echo")
         if handler:
-            logger.info(f"Default chat from user {user_id}")
+            logger.info(f"Default echo from user {user_id}")
             try:
                 reply = await handler(event, session_manager, text_content)
                 await chat_handler.finish(reply)
             except Exception as e:
-                logger.error(f"Chat error: {e}")
-                await chat_handler.finish(f"对话失败: {str(e)}")
+                logger.error(f"Echo error: {e}")
+                await chat_handler.finish(f"回显失败: {str(e)}")
