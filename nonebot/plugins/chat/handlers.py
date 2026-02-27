@@ -35,11 +35,15 @@ def extract_at_and_content(event: MessageEvent) -> Tuple[bool, str]:
     is_at_bot = False
     text_parts = []
 
+    logger.info(f"[DEBUG] extract_at_and_content - message type: {type(message)}, len: {len(message)}")
+
     for seg in message:
+        logger.info(f"[DEBUG] segment: type={seg.type}, data={seg.data}")
         if seg.type == "at":
             # 检查是否 AT 了机器人
             # qq 字段可能是 str 或 int
             qq = seg.data.get("qq")
+            logger.info(f"[DEBUG] AT segment found, qq={qq}")
             if qq:
                 is_at_bot = True
         elif seg.type == "text":
@@ -85,13 +89,21 @@ chat_handler = on_message(priority=5, block=True)
 async def handle_chat(event: MessageEvent):
     """处理聊天消息"""
     user_id = event.get_user_id()
+    message = event.get_message()
+    
+    # 调试：打印原始消息
+    logger.info(f"[DEBUG] Raw message: {message}")
+    logger.info(f"[DEBUG] Message segments: {[{'type': seg.type, 'data': seg.data} for seg in message]}")
 
     # 1. 检查 AT
     is_at_bot, text_content = extract_at_and_content(event)
+    logger.info(f"[DEBUG] is_at_bot={is_at_bot}, text_content='{text_content}'")
+    
     if not is_at_bot:
+        logger.info(f"[DEBUG] Not AT bot, ignoring")
         return  # 不是 AT 机器人，忽略
 
-    logger.debug(f"AT detected from user {user_id}: {text_content}")
+    logger.info(f"AT detected from user {user_id}: {text_content}")
 
     # 2. 权限检查
     if not check_permission(user_id):
